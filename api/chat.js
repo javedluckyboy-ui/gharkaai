@@ -25,8 +25,8 @@ export default async function handler(req, res) {
       parts.push({ inline_data: { mime_type: mimeType, data: imageBase64 } });
     }
 
-    const url = "https://googleapis.com" + apiKey;
-    const response = await fetch(url, {
+    const endpoint = ["https://", "https://googleapis.com", "/v1beta/models/gemini-2.5-flash:generateContent?key=", apiKey].join("");
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts }] })
