@@ -1,3 +1,122 @@
-{
-  "type": "module"
-}
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GharKaAI - Aapka Rozmarra ka AI Saathi</title>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: #f0fdfa; color: #1f2937; margin: 0; padding: 16px; }
+        .container { max-width: 650px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #0d9488, #059669); color: white; text-align: center; padding: 24px 16px; border-radius: 16px; box-shadow: 0 4px 12px rgba(13,148,136,0.2); margin-bottom: 20px; }
+        .header h1 { margin: 0; font-size: 28px; }
+        .header p { margin: 6px 0 0; font-size: 14px; opacity: 0.95; }
+        .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+        .tab-btn { background: white; color: #374151; border: 2px solid #e5e7eb; padding: 12px 8px; border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s; }
+        .tab-btn.active { background: #0d9488; color: white; border-color: #0d9488; }
+        .card { background: white; padding: 20px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 15px; }
+        textarea { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 12px; font-size: 15px; resize: vertical; }
+        .file-box { margin-top: 12px; font-size: 13px; color: #4b5563; }
+        .submit-btn { width: 100%; margin-top: 16px; background: #0d9488; color: white; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .submit-btn:hover { background: #0f766e; }
+        .submit-btn:disabled { background: #9ca3af; }
+        .result-box { display: none; background: white; padding: 20px; border-radius: 16px; border-left: 5px solid #0d9488; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .result-box h2 { margin-top: 0; color: #0f766e; font-size: 18px; }
+        #result-text { white-space: pre-line; line-height: 1.6; font-size: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏠 GharKaAI</h1>
+            <p>Kaagaz, Kharcha aur Report — Sab kuch aasan bhasha mein!</p>
+        </div>
+
+        <div class="tabs">
+            <button onclick="setMode('kaagaz')" id="tab-kaagaz" class="tab-btn active">📄 Kaagaz Samjhein</button>
+            <button onclick="setMode('kharcha')" id="tab-kharcha" class="tab-btn">💰 Kharcha Hisab</button>
+            <button onclick="setMode('report')" id="tab-report" class="tab-btn">🩺 Report Samjhein</button>
+        </div>
+
+        <div class="card">
+            <label id="input-label">Bank notice, sarkari letter ya bill ka text likhein / photo upload karein:</label>
+            <textarea id="user-input" rows="4" placeholder="Yahan likhein ya paste karein..."></textarea>
+            <div class="file-box">
+                <label style="font-size:12px; color:#6b7280;">Ya Photo Upload Karein (Optional):</label>
+                <input type="file" id="image-input" accept="image/*">
+            </div>
+            <button onclick="askAI()" id="submit-btn" class="submit-btn">✨ Aasan Bhasha Mein Samjhein</button>
+        </div>
+
+        <div id="result-box" class="result-box">
+            <h2>💡 GharKaAI ka Jawab:</h2>
+            <div id="result-text"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'kaagaz';
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + mode).classList.add('active');
+            const label = document.getElementById('input-label');
+            const input = document.getElementById('user-input');
+            if (mode === 'kaagaz') {
+                label.innerText = 'Bank notice, sarkari letter ya bill ka text likhein / photo upload karein:';
+                input.placeholder = 'Jaise: Mujhe bank se ye notice aaya hai, iska kya matlab hai?';
+            } else if (mode === 'kharcha') {
+                label.innerText = 'Aaj ke kharche likhein (jaise: 200 sabzi, 500 petrol, 1500 bijli bill):';
+                input.placeholder = 'Apne kharche likhein, main total aur bachat ke tips dunga...';
+            } else if (mode === 'report') {
+                label.innerText = 'Blood test / Lab report ki values likhein ya report ki photo upload karein:';
+                input.placeholder = 'Jaise: Hemoglobin 10.5, Sugar Fasting 145...';
+            }
+        }
+
+        async function askAI() {
+            const text = document.getElementById('user-input').value;
+            const fileInput = document.getElementById('image-input');
+            const btn = document.getElementById('submit-btn');
+            const resultBox = document.getElementById('result-box');
+            const resultText = document.getElementById('result-text');
+
+            if (!text && !fileInput.files[0]) {
+                alert('Kripya kuch likhein ya photo upload karein!');
+                return;
+            }
+
+            btn.innerText = '⏳ Soch raha hoon... Kripya intezar karein';
+            btn.disabled = true;
+            resultBox.style.display = 'block';
+            resultText.innerText = 'Jawab taiyar ho raha hai...';
+
+            let imageBase64 = null, mimeType = null;
+            if (fileInput.files[0]) {
+                const file = fileInput.files[0];
+                mimeType = file.type;
+                imageBase64 = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result.split(',')[1]);
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mode: currentMode, text, imageBase64, mimeType })
+                });
+                const data = await response.json();
+                resultText.innerText = data.reply || data.error || 'Kuch dikkat aayi, dubara koshish karein.';
+            } catch (err) {
+                resultText.innerText = 'Server error: ' + err.message;
+            }
+            btn.innerText = '✨ Aasan Bhasha Mein Samjhein';
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>
