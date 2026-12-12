@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -6,23 +7,29 @@
     <title>GharKaAI - Aapka Rozmarra ka AI Saathi</title>
     <style>
         * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh;
-Use code with 
+        body {
+            color: #1f2937;
+            margin: 0;
+            padding: 16px;
+            min-height: 100vh;
+            background-color: #e6f7f5;
+            background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://w3.org fill='none' stroke='%230d9488' stroke-width='1.5' stroke-opacity='0.14'%3E%3C!-- Ghar Icon --%3E%3Cpath d='M15 35 L30 20 L45 35 V52 H34 V40 H26 V52 H15 Z'/%3E%3C!-- Document Icon --%3E%3Cpath d='M75 18 H92 L100 26 V48 H75 Z'/%3E%3Cpath d='M92 18 V26 H100'/%3E%3Cline x1='80' y1='33' x2='95' y2='33'/%3E%3Cline x1='80' y1='40' x2='92' y2='40'/%3E%3C!-- Medical / Report Plus --%3E%3Crect x='20' y='75' width='24' height='28' rx='3'/%3E%3Cline x1='32' y1='83' x2='32' y2='95'/%3E%3Cline x1='26' y1='89' x2='38' y2='89'/%3E%3C!-- Rupee / Kharcha Circle --%3E%3Ccircle cx='88' cy='88' r='14'/%3E%3Cpath d='M83 82 H93 M83 86 H93 M86 82 C90 82 90 90 84 90 L92 96'/%3E%3C/g%3E%3C/svg%3E");
+        }
         .container { max-width: 650px; margin: 0 auto; }
-        .header { background: linear-gradient(135deg, #0d9488, #059669); color: white; text-align: center; padding: 24px 16px; border-radius: 16px; box-shadow: 0 4px 12px rgba(13,148,136,0.2); margin-bottom: 20px; }
+        .header { background: linear-gradient(135deg, #0d9488, #059669); color: white; text-align: center; padding: 24px 16px; border-radius: 16px; box-shadow: 0 6px 16px rgba(13,148,136,0.25); margin-bottom: 20px; }
         .header h1 { margin: 0; font-size: 28px; }
         .header p { margin: 6px 0 0; font-size: 14px; opacity: 0.95; }
         .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
-        .tab-btn { background: white; color: #374151; border: 2px solid #e5e7eb; padding: 12px 8px; border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s; }
-        .tab-btn.active { background: #0d9488; color: white; border-color: #0d9488; }
-        .card { background: white; padding: 20px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .tab-btn { background: rgba(255, 255, 255, 0.95); color: #374151; border: 2px solid #cbd5e1; padding: 12px 8px; border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s; }
+        .tab-btn.active { background: #0d9488; color: white; border-color: #0d9488; box-shadow: 0 4px 10px rgba(13,148,136,0.2); }
+        .card { background: rgba(255, 255, 255, 0.96); padding: 20px; border-radius: 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); margin-bottom: 20px; }
         label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 15px; }
-        textarea { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 12px; font-size: 15px; resize: vertical; }
+        textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 15px; resize: vertical; background: #ffffff; }
         .file-box { margin-top: 12px; font-size: 13px; color: #4b5563; }
-        .submit-btn { width: 100%; margin-top: 16px; background: #0d9488; color: white; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .submit-btn { width: 100%; margin-top: 16px; background: #0d9488; color: white; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(13,148,136,0.25); }
         .submit-btn:hover { background: #0f766e; }
         .submit-btn:disabled { background: #9ca3af; }
-        .result-box { display: none; background: white; padding: 20px; border-radius: 16px; border-left: 5px solid #0d9488; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .result-box { display: none; background: rgba(255, 255, 255, 0.98); padding: 20px; border-radius: 16px; border-left: 5px solid #0d9488; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
         .result-box h2 { margin-top: 0; color: #0f766e; font-size: 18px; }
         #result-text { white-space: pre-line; line-height: 1.6; font-size: 15px; }
     </style>
