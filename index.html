@@ -22,9 +22,11 @@ body{margin:0;height:100vh;display:flex;color:#1f2937;background-color:#e6f7f5;b
 .wcard{background:rgba(255,255,255,.95);padding:20px;border-radius:16px;text-align:center;margin-top:15px;box-shadow:0 4px 12px rgba(0,0,0,.05)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 .chip{background:#f0fdfa;border:1px solid #0d9488;color:#0f766e;padding:7px 12px;border-radius:20px;font-size:12px;cursor:pointer}
-.msg{max-width:85%;padding:12px 15px;border-radius:15px;line-height:1.5;font-size:15px;white-space:pre-line}
+.msg{max-width:85%;padding:14px 16px;border-radius:15px;line-height:1.6;font-size:15px;white-space:pre-line}
 .msg.user{align-self:flex-end;background:#0d9488;color:#fff}
 .msg.ai{align-self:flex-start;background:#fff;border-left:4px solid #0d9488;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.msg.ai b{color:#0f766e}
+.msg.ai h3{margin:10px 0 4px;font-size:16px;color:#0d9488}
 .bar-wrap{background:rgba(255,255,255,.97);padding:10px 14px;border-top:1px solid #cbd5e1}
 .bar{max-width:800px;margin:0 auto;display:flex;align-items:center;gap:8px;background:#f8fafc;border:2px solid #cbd5e1;border-radius:15px;padding:6px 10px}
 .bar:focus-within{border-color:#0d9488;background:#fff}
@@ -146,20 +148,22 @@ l.appendChild(d);
 });
 }
 function quick(t){document.getElementById('q').value=t;send()}
-function pickFile(){
-let inp=document.getElementById('fInp');
-if(inp.files && inp.files.length>0){
-selFile=inp.files.item(0);
-let p=document.getElementById('fPrev');
-p.style.display='block';
-p.innerText='📎 File chuni gayi: '+selFile.name;
-}
+function pickFile(){let inp=document.getElementById('fInp');if(inp.files&&inp.files.length>0){selFile=inp.files.item(0);let p=document.getElementById('fPrev');p.style.display='block';p.innerText='📎 File chuni gayi: '+selFile.name}}
+function formatText(t){
+return t
+.replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>')
+.replace(/^### (.$)/gm,'$1')
+.replace(/^## (.$)/gm,'$1')
+.replace(/**(.*?)**/g,'$1')
+.replace(/^* /gm,'• ')
+.replace(/^- /gm,'• ')
+.replace(/^---$/gm,'');
 }
 function addUI(role,text,fn){
 let w=document.getElementById('wCard');if(w)w.remove();
 let b=document.getElementById('chatBox'),d=document.createElement('div');
 d.className='msg '+role;
-d.innerHTML=(fn?'📎 '+fn+'':'')+text;
+d.innerHTML=(fn?'📎 '+fn+'':'')+(role==='ai'?formatText(text):text);
 b.appendChild(d);b.scrollTop=b.scrollHeight;return d;
 }
 async function send(){
@@ -174,15 +178,12 @@ addUI('user',txt||'Is file ko samjhao',fn);renderH();
 let btn=document.getElementById('sBtn');btn.disabled=true;
 let ld=addUI('ai','⏳ Soch raha hoon...');
 let fileData=null,mimeType=null;
-if(f){
-mimeType=f.type||'application/pdf';
-fileData=await new Promise(r=>{let rd=new FileReader();rd.onloadend=()=>r(rd.result.split(',').pop());rd.readAsDataURL(f)});
-}
+if(f){mimeType=f.type||'application/pdf';fileData=await new Promise(r=>{let rd=new FileReader();rd.onloadend=()=>r(rd.result.split(',').pop());rd.readAsDataURL(f)})}
 try{
 let res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chats[cid].messages,fileData,mimeType,fileName:fn})});
 let data=await res.json();
 let rep=data.reply||data.error||'Dubara koshish karein.';
-ld.innerText=rep;
+ld.innerHTML=formatText(rep);
 chats[cid].messages.push({role:'ai',text:rep});
 localStorage.setItem('g_chats_'+curUser,JSON.stringify(chats));
 if(curUser==='guest'){gCount++;localStorage.setItem('g_cnt',gCount);document.getElementById('uLabel').innerText='👤 Guest ('+Math.max(0,5-gCount)+' free)'}
