@@ -149,21 +149,18 @@ l.appendChild(d);
 }
 function quick(t){document.getElementById('q').value=t;send()}
 function pickFile(){let inp=document.getElementById('fInp');if(inp.files&&inp.files.length>0){selFile=inp.files.item(0);let p=document.getElementById('fPrev');p.style.display='block';p.innerText='📎 File chuni gayi: '+selFile.name}}
-function formatText(t){
-return t
-.replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>')
-.replace(/^### (.$)/gm,'$1')
-.replace(/^## (.$)/gm,'$1')
-.replace(/**(.*?)**/g,'$1')
-.replace(/^* /gm,'• ')
-.replace(/^- /gm,'• ')
-.replace(/^---$/gm,'');
+function cleanText(t){
+let s=t.replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
+s=s.split('### ').join('').split('## ').join('').split('---').join('');
+let parts=s.split('**');
+for(let i=1;i<parts.length;i+=2){parts[i]=''+parts[i]+'';}
+return parts.join('');
 }
 function addUI(role,text,fn){
 let w=document.getElementById('wCard');if(w)w.remove();
 let b=document.getElementById('chatBox'),d=document.createElement('div');
 d.className='msg '+role;
-d.innerHTML=(fn?'📎 '+fn+'':'')+(role==='ai'?formatText(text):text);
+d.innerHTML=(fn?'📎 '+fn+'':'')+(role==='ai'?cleanText(text):text);
 b.appendChild(d);b.scrollTop=b.scrollHeight;return d;
 }
 async function send(){
@@ -183,7 +180,7 @@ try{
 let res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chats[cid].messages,fileData,mimeType,fileName:fn})});
 let data=await res.json();
 let rep=data.reply||data.error||'Dubara koshish karein.';
-ld.innerHTML=formatText(rep);
+ld.innerHTML=cleanText(rep);
 chats[cid].messages.push({role:'ai',text:rep});
 localStorage.setItem('g_chats_'+curUser,JSON.stringify(chats));
 if(curUser==='guest'){gCount++;localStorage.setItem('g_cnt',gCount);document.getElementById('uLabel').innerText='👤 Guest ('+Math.max(0,5-gCount)+' free)'}
