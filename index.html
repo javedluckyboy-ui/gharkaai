@@ -6,7 +6,7 @@
 <title>GharKaAI - Smart AI Saathi</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-body{margin:0;height:100vh;display:flex;color:#1f2937;background-color:#e6f7f5;background-image:url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://w3.org fill='none' stroke='%230d9488' stroke-width='1.5' stroke-opacity='0.15'%3E%3Cpath d='M15 30 L28 18 L41 30 V45 H31 V35 H25 V45 H15 Z'/%3E%3Cpath d='M65 18 H80 L86 24 V44 H65 Z'/%3E%3Crect x='18' y='62' width='22' height='25' rx='3'/%3E%3Cline x1='29' y1='69' x2='29' y2='80'/%3E%3Cline x1='23' y1='74' x2='35' y2='74'/%3E%3Ccircle cx='75' cy='75' r='12'/%3E%3C/g%3E%3C/svg%3E")}
+body{margin:0;height:100vh;display:flex;color:#1f2937;background-color:#e6f7f5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%230d9488' stroke-width='1.5' stroke-opacity='0.16'%3E%3Cpath d='M15 35 L30 20 L45 35 V52 H34 V40 H26 V52 H15 Z'/%3E%3Cpath d='M75 18 H92 L100 26 V48 H75 Z'/%3E%3Cpath d='M92 18 V26 H100'/%3E%3Crect x='20' y='75' width='24' height='28' rx='3'/%3E%3Cline x1='32' y1='83' x2='32' y2='95'/%3E%3Cline x1='26' y1='89' x2='38' y2='89'/%3E%3Ccircle cx='88' cy='88' r='14'/%3E%3C/g%3E%3C/svg%3E")}
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.75);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .box{background:#fff;width:100%;max-width:380px;padding:24px;border-radius:18px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.2)}
 .inp{width:100%;padding:11px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px}
@@ -124,7 +124,7 @@ function init(){
   document.getElementById('sAuthBtn').innerText='Logout';document.getElementById('sAuthBtn').onclick=logout;
  }else{
   curUser='guest';
-  document.getElementById('uLabel').innerText=`👤 Guest (${Math.max(0,5-gCount)} free)`;
+  document.getElementById('uLabel').innerText='👤 Guest ('+Math.max(0,5-gCount)+' free)';
 document.getElementById('tAuthBtn').innerText='Login / Sign Up';document.getElementById('tAuthBtn').onclick=()=>openAuth(false);
 document.getElementById('sAuthBtn').innerText='Login';document.getElementById('sAuthBtn').onclick=()=>openAuth(false);
 }
@@ -133,7 +133,7 @@ renderH();newChat();
 }
 function newChat(){
 cid='c_'+Date.now();
-document.getElementById('chatBox').innerHTML=<div class="wcard" id="wCard"><h2 style="margin:0 0 8px;color:#0d9488">Namaste! Main aapki kya madad karun?</h2><p style="margin:0;font-size:14px;color:#4b5563">Niche ek hi box mein kuch bhi likhein ya <b>+</b> dabakar <b>PDF, Photo ya File</b> upload karein:</p><div class="chips"><div class="chip" onclick="quick('200 sabzi, 500 petrol, 1200 bijli bill ka hisab karo')">💰 Kharcha Hisab</div><div class="chip" onclick="quick('Bank se loan ka notice aaya hai, kya karun?')">📄 Kaagaz Samjhein</div><div class="chip" onclick="quick('Hemoglobin 9.8 aur Sugar 140 hai, kya matlab hai?')">🩺 Report Samjhein</div></div></div>;
+document.getElementById('chatBox').innerHTML='Namaste! Main aapki kya madad karun?Niche ek hi box mein kuch bhi likhein ya + dabakar PDF, Photo ya File upload karein:💰 Kharcha Hisab📄 Kaagaz Samjhein🩺 Report Samjhein';
 document.getElementById('side').classList.remove('open');renderH();
 }
 function renderH(){
@@ -146,12 +146,20 @@ l.appendChild(d);
 });
 }
 function quick(t){document.getElementById('q').value=t;send()}
-function pickFile(){let f=document.getElementById('fInp').files[0];if(f){selFile=f;let p=document.getElementById('fPrev');p.style.display='block';p.innerText='📎 File: '+f.name}}
+function pickFile(){
+let inp=document.getElementById('fInp');
+if(inp.files && inp.files.length>0){
+selFile=inp.files.item(0);
+let p=document.getElementById('fPrev');
+p.style.display='block';
+p.innerText='📎 File chuni gayi: '+selFile.name;
+}
+}
 function addUI(role,text,fn){
 let w=document.getElementById('wCard');if(w)w.remove();
 let b=document.getElementById('chatBox'),d=document.createElement('div');
 d.className='msg '+role;
-d.innerHTML=(fn?<div style="font-size:12px;opacity:.8;margin-bottom:4px">📎 ${fn}</div>:'')+text;
+d.innerHTML=(fn?'📎 '+fn+'':'')+text;
 b.appendChild(d);b.scrollTop=b.scrollHeight;return d;
 }
 async function send(){
@@ -160,13 +168,16 @@ let inp=document.getElementById('q'),txt=inp.value.trim();
 if(!txt&&!selFile)return;
 let f=selFile,fn=f?f.name:null;
 inp.value='';selFile=null;document.getElementById('fInp').value='';document.getElementById('fPrev').style.display='none';
-if(!chats[cid])chats[cid]={title:txt||fn,messages:[]};
+if(!chats[cid])chats[cid]={title:txt||fn,messages:new Array()};
 chats[cid].messages.push({role:'user',text:txt||'Is file ko samjhao',fileName:fn});
 addUI('user',txt||'Is file ko samjhao',fn);renderH();
 let btn=document.getElementById('sBtn');btn.disabled=true;
 let ld=addUI('ai','⏳ Soch raha hoon...');
 let fileData=null,mimeType=null;
-if(f){mimeType=f.type||'application/pdf';fileData=await new Promise(r=>{let rd=new FileReader();rd.onloadend=()=>r(rd.result.split(',')[1]);rd.readAsDataURL(f)})}
+if(f){
+mimeType=f.type||'application/pdf';
+fileData=await new Promise(r=>{let rd=new FileReader();rd.onloadend=()=>r(rd.result.split(',').pop());rd.readAsDataURL(f)});
+}
 try{
 let res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chats[cid].messages,fileData,mimeType,fileName:fn})});
 let data=await res.json();
@@ -174,11 +185,11 @@ let rep=data.reply||data.error||'Dubara koshish karein.';
 ld.innerText=rep;
 chats[cid].messages.push({role:'ai',text:rep});
 localStorage.setItem('g_chats_'+curUser,JSON.stringify(chats));
-if(curUser==='guest'){gCount++;localStorage.setItem('g_cnt',gCount);document.getElementById('uLabel').innerText=👤 Guest (${Math.max(0,5-gCount)} free)}
+if(curUser==='guest'){gCount++;localStorage.setItem('g_cnt',gCount);document.getElementById('uLabel').innerText='👤 Guest ('+Math.max(0,5-gCount)+' free)'}
 }catch(e){ld.innerText='Error: '+e.message}
 btn.disabled=false;
 }
-init()
+init();
  </script>
 </body>
 </html>
